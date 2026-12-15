@@ -3,9 +3,12 @@ package com.example.projet_2;
 import android.content.SharedPreferences;
 import android.net.Uri;
 import android.os.Bundle;
+import android.view.View;
+import android.widget.Button;
 import android.widget.ImageButton;
 import android.widget.LinearLayout;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.media3.common.MediaItem;
@@ -23,6 +26,7 @@ public class LecteurActivity extends AppCompatActivity {
     private PlayerView playerView;
     private LinearLayout panneauCommandes;
     private MaterialToolbar toolbarLecteur;
+    private Button btnPleinEcran;
     private ImageButton btnReculer;
     private ImageButton btnAvancer;
     private ImageButton btnArret;
@@ -50,17 +54,23 @@ public class LecteurActivity extends AppCompatActivity {
         btnRejouer = findViewById(R.id.boutonRejouer);
         switchVeille = findViewById(R.id.boutonVeille);
         toolbarLecteur = findViewById(R.id.toolbarLecteur);
+        btnPleinEcran = findViewById(R.id.boutonPleinEcran);
 
         preferences = getSharedPreferences(FICHIER_DONNEES_LECTEUR, MODE_PRIVATE);
         repetition = preferences.getBoolean("repetition", false);
         btnRejouer.setAlpha(repetition ? 1.0f : 0.50f);
-
-        String texteUri = getIntent().getStringExtra("uri");
-        if (texteUri != null) {
-            uriMedia = Uri.parse(texteUri);
+        String nom;
+        if (getIntent().getData() != null) {
+            uriMedia = getIntent().getData();
+            nom = uriMedia.getLastPathSegment();
+        } else {
+            String texteUri = getIntent().getStringExtra("uri");
+            if (texteUri != null) {
+                uriMedia = Uri.parse(texteUri);
+            }
+            nom = getIntent().getStringExtra("nom");
         }
 
-        String nom = getIntent().getStringExtra("nom");
         toolbarLecteur.setTitle(nom);
         switchVeille.setOnCheckedChangeListener((switchbouton, estCoche) -> gererEtatVeille());
 
@@ -70,6 +80,8 @@ public class LecteurActivity extends AppCompatActivity {
         btnAvancer.setOnClickListener(v -> avancer());
         btnReculer.setOnClickListener(v -> reculer());
         btnRejouer.setOnClickListener(v -> activerRepetition());
+        btnPleinEcran.setOnClickListener(v -> changerPleinEcran());
+        configurerBoutonRetour();
         toolbarLecteur.setNavigationOnClickListener(v -> finish());
 
     }
@@ -197,6 +209,73 @@ public class LecteurActivity extends AppCompatActivity {
 
         }
         playerView.setKeepScreenOn(switchVeille.isChecked() && lecteur.isPlaying());
+    }
+
+    private void changerPleinEcran() {
+        pleinEcran = !pleinEcran;
+
+        if (pleinEcran) {
+            toolbarLecteur.setVisibility(View.GONE);
+
+            panneauCommandes.setVisibility(View.GONE);
+            getWindow().getDecorView().setSystemUiVisibility(
+
+                    View.SYSTEM_UI_FLAG_FULLSCREEN
+                            | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                            | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+                            | View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+            );
+            if (getSupportActionBar() != null) {
+                getSupportActionBar().hide();
+            }
+            btnPleinEcran.setText("Quitter");
+        } else {
+            configurerBoutonRetour();
+        }
+    }
+
+    private void afficherInterfaceNormale() {
+
+        pleinEcran = false;
+
+        toolbarLecteur.setVisibility(View.VISIBLE);
+
+        panneauCommandes.setVisibility(View.VISIBLE);
+
+        getWindow().getDecorView().setSystemUiVisibility(
+                View.SYSTEM_UI_FLAG_VISIBLE
+        );
+
+        if (getSupportActionBar() != null) {
+            getSupportActionBar().show();
+        }
+
+        btnPleinEcran.setText("Plein écran");
+    }
+
+    private void configurerBoutonRetour() {
+
+        getOnBackPressedDispatcher().addCallback(
+                this,
+                new OnBackPressedCallback(true) {
+
+                    @Override
+                    public void handleOnBackPressed() {
+
+                        if (pleinEcran) {
+
+                            afficherInterfaceNormale();
+
+                        } else {
+
+                            setEnabled(false);
+
+                            getOnBackPressedDispatcher()
+                                    .onBackPressed();
+                        }
+                    }
+                }
+        );
     }
 
 }
