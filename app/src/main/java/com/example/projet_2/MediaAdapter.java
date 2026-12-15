@@ -65,6 +65,7 @@ public class MediaAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> 
             }
         }
         holder.itemView.setOnClickListener(v -> {
+            new GestionnaireRecents(v.getContext()).ajouter(media);
             Intent intent = new Intent(v.getContext(), LecteurActivity.class);
             intent.putExtra("uri", media.getUri().toString());
             intent.putExtra("nom", media.getNom());

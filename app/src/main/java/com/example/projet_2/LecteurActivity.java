@@ -230,7 +230,7 @@ public class LecteurActivity extends AppCompatActivity {
             }
             btnPleinEcran.setText("Quitter");
         } else {
-            configurerBoutonRetour();
+            afficherInterfaceNormale();
         }
     }
 
